@@ -2,374 +2,1094 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Foodie - Menu</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Foodie - Menu</title>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Grand+Hotel&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="menu.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Grand+Hotel&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <style>
-        .add-cart-btn {
-            margin-top: 8px;
-            padding: 7px 14px;
-            border: none;
-            border-radius: 20px;
-            background: #e6417a;
-            color: white;
-            font-family: 'Poppins', sans-serif;
-            font-size: 11px;
-            font-weight: 600;
-            cursor: pointer;
-        }
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
 
-        .add-cart-btn:hover {
-            background: #d1305f;
-        }
+body {
+    font-family: 'Poppins', sans-serif;
+    background: #FADADD;
+    color: #333;
+}
 
-        .item-info { flex: 1; }
+.menu-screen {
+    min-height: 100vh;
+    padding: 0 6% 50px;
+}
 
-        .cart-link {
-            display: flex;
-            align-items: center;
-            position: relative;
-            cursor: pointer;
-            text-decoration: none;
-        }
+.navbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 22px 0;
+    border-bottom: 1px solid #f3dce4;
+}
 
-        .cart-icon {
-            cursor: pointer;
-            width: 30px;
-            height: 30px;
-            object-fit: contain;
-        }
+.logo {
+    font-family: 'Grand Hotel', cursive;
+    font-size: 42px;
+    color: #e6417a;
+    white-space: nowrap;
+}
 
-        .cart-count {
-            position: absolute;
-            top: -9px;
-            right: -10px;
-            min-width: 20px;
-            height: 20px;
-            padding: 0 5px;
-            border-radius: 50px;
-            background: #e6417a;
-            color: white;
-            font-family: 'Poppins', sans-serif;
-            font-size: 11px;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-sizing: border-box;
-        }
+.heart {
+    font-family: 'Poppins', sans-serif;
+    font-size: 19px;
+    margin-left: 4px;
+}
 
-        .cart-count:empty {
-            display: none;
-        }
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
 
-        .cart-message {
-            position: fixed;
-            top: 85px;
-            right: 20px;
-            z-index: 9999;
-            background: #e6417a;
-            color: white;
-            padding: 12px 20px;
-            border-radius: 10px;
-            font-family: 'Poppins', sans-serif;
-            font-size: 13px;
-            box-shadow: 0 4px 12px #0002;
-            opacity: 0;
-            transform: translateY(-10px);
-            pointer-events: none;
-            transition: 0.25s;
-        }
+.nav-links a {
+    text-decoration: none;
+    color: #555;
+    font-size: 14px;
+    font-weight: 500;
+    transition: .2s;
+}
 
-        .cart-message.show {
-            opacity: 1;
-            transform: translateY(0);
-        }
-    </style>
+.nav-links a:hover,
+.nav-links a.active {
+    color: #e6417a;
+}
+
+/* My Orders Notification */
+.orders-link {
+    position: relative;
+}
+
+.orders-count {
+    position: absolute;
+    top: -17px;
+    left: 50%;
+    transform: translateX(-50%);
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    border-radius: 50%;
+    background: #e6417a;
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.orders-count:empty {
+    display: none;
+}
+
+.cart-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+}
+
+.cart-icon {
+    width: 30px;
+    height: 30px;
+    object-fit: contain;
+}
+
+.cart-count {
+    position: absolute;
+    top: -9px;
+    right: -10px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 50px;
+    background: #e6417a;
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.cart-count:empty {
+    display: none;
+}
+
+.menu-intro {
+    text-align: center;
+    padding: 38px 0 25px;
+}
+
+.eyebrow {
+    color: #e6417a;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+}
+
+.menu-title {
+    font-size: clamp(30px, 4vw, 42px);
+    font-weight: 700;
+    color: #30232a;
+}
+
+.menu-description {
+    color: #81737a;
+    font-size: 14px;
+    margin-top: 9px;
+}
+
+.search-wrapper {
+    max-width: 560px;
+    margin: 0 auto 25px;
+}
+
+.search-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: white;
+    border: 1px solid #f0dce4;
+    border-radius: 15px;
+    padding: 0 18px;
+    height: 52px;
+    box-shadow: 0 5px 18px #e6417a0b;
+    transition: .2s;
+}
+
+.search-box:focus-within {
+    border-color: #e6417a;
+    box-shadow: 0 0 0 3px #e6417a15;
+}
+
+.search-icon {
+    font-size: 21px;
+    color: #e6417a;
+}
+
+.search-box input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 13px;
+    color: #333;
+}
+
+.search-box input::placeholder {
+    color: #a99ba1;
+}
+
+.category-filters {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 32px;
+}
+
+.category-btn {
+    padding: 10px 24px;
+    border: 1px solid #f0d6e0;
+    border-radius: 30px;
+    background: white;
+    color: #65565e;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.category-btn:hover,
+.category-btn.active {
+    background: #e6417a;
+    color: white;
+    border-color: #e6417a;
+    box-shadow: 0 5px 13px #e6417a25;
+}
+
+.menu-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.menu-item {
+    background: white;
+    border: 1px solid #f2e4e9;
+    border-radius: 18px;
+    overflow: hidden;
+    transition: transform .25s, box-shadow .25s;
+}
+
+.menu-item:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 28px #39202b12;
+}
+
+.menu-item[hidden] {
+    display: none !important;
+}
+
+.item-image {
+    width: 100%;
+    height: 175px;
+    object-fit: cover;
+    display: block;
+    background: #f9eaf0;
+}
+
+.item-info {
+    padding: 16px;
+}
+
+.item-category {
+    display: inline-block;
+    color: #d53d72;
+    background: #fff0f5;
+    padding: 4px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 600;
+    margin-bottom: 9px;
+}
+
+.item-name {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #352831;
+}
+
+.item-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.item-price {
+    font-size: 15px;
+    font-weight: 700;
+    color: #e6417a;
+}
+
+.add-cart-btn {
+    padding: 9px 12px;
+    border: none;
+    border-radius: 9px;
+    background: #e6417a;
+    color: white;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.add-cart-btn:hover {
+    background: #c92d63;
+}
+
+.empty-message {
+    display: none;
+    text-align: center;
+    padding: 40px 15px;
+    color: #887780;
+    font-size: 14px;
+}
+
+.empty-message.show {
+    display: block;
+}
+
+.cart-message {
+    position: fixed;
+    top: 85px;
+    right: 20px;
+    z-index: 9999;
+    max-width: calc(100% - 40px);
+    background: #e6417a;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 13px;
+    box-shadow: 0 4px 12px #0002;
+    opacity: 0;
+    transform: translateY(-10px);
+    pointer-events: none;
+    transition: .25s;
+}
+
+.cart-message.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+@media(max-width: 1000px) {
+    .menu-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .menu-screen {
+        padding-left: 4%;
+        padding-right: 4%;
+    }
+}
+
+@media(max-width: 700px) {
+    .navbar {
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .logo {
+        font-size: 35px;
+    }
+
+    .nav-links {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+        gap: 18px;
+        flex-wrap: wrap;
+    }
+
+    .nav-links a {
+        font-size: 12px;
+    }
+
+    .menu-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .item-image {
+        height: 125px;
+    }
+
+    .item-info {
+        padding: 11px;
+    }
+
+    .item-name {
+        font-size: 13px;
+    }
+
+    .item-bottom {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .add-cart-btn {
+        width: 100%;
+    }
+
+    .category-filters {
+        gap: 8px;
+    }
+
+    .category-btn {
+        padding: 9px 16px;
+        font-size: 12px;
+    }
+
+    .menu-intro {
+        padding-top: 30px;
+    }
+
+    .menu-description {
+        font-size: 12px;
+    }
+}
+
+@media(max-width: 360px) {
+    .menu-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .item-image {
+        height: 190px;
+    }
+}
+</style>
 </head>
 
 <body>
+
 <div class="menu-screen">
 
-    <!-- HEADER -->
-    <header class="navbar">
-        <h1 class="logo">
-            Foodie<span class="heart">♥</span>
-        </h1>
+<header class="navbar">
 
-        <nav class="nav-links">
-            <a href="home.html">Home</a>
-            <a href="menu.html" class="active">Menu</a>
-            <a href="../logout.php">Logout</a>
-        </nav>
+    <h1 class="logo">Foodie<span class="heart">♥</span></h1>
 
-        <div class="nav-actions">
-            <div class="search-box">
-                <a href="../cart.html" class="cart-link" aria-label="Shopping cart">
-                    <img
-                        src="https://cdn-icons-png.flaticon.com/512/3514/3514491.png"
-                        alt="Cart"
-                        class="cart-icon"
-                    >
-                    <span id="cartCount" class="cart-count"></span>
-                </a>
-            </div>
-        </div>
-    </header>
+    <nav class="nav-links">
 
-    <div id="cartMessage" class="cart-message" role="status"></div>
+        <a href="home.html">Home</a>
 
-    <h2 class="menu-title">Our Menu</h2>
+        <a href="menu.html" class="active">Menu</a>
 
-    <div class="menu-columns">
+        <a href="../my_orders.php" class="orders-link">
+            <span id="ordersCount" class="orders-count"></span>
+            My Orders
+        </a>
 
-        <!-- FOODS -->
-        <div class="menu-column">
-            <h3 class="column-title">Foods</h3>
+        <a href="../logout.php">Logout</a>
 
-            <div class="menu-item">
-                <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=300" alt="Burger" class="item-emoji">
-                <div class="item-info">
-                    <p class="item-name">Burger</p>
-                    <span class="item-price">Rs.300</span>
-                    <button class="add-cart-btn" onclick="addToCart('Burger',300)">Add to Cart</button>
-                </div>
-            </div>
+    </nav>
 
-            <div class="menu-item">
-                <img src="https://images.unsplash.com/photo-1625220194771-7ebdea0b70b9?w=300" alt="Momo" class="item-emoji">
-                <div class="item-info">
-                    <p class="item-name">Momo</p>
-                    <span class="item-price">Rs.180</span>
-                    <button class="add-cart-btn" onclick="addToCart('Momo',180)">Add to Cart</button>
-                </div>
-            </div>
+    <a href="../cart.html" class="cart-link" aria-label="Shopping cart">
 
-            <div class="menu-item">
-                <img src="https://images.unsplash.com/photo-1552611052-33e04de081de?w=300" alt="Chowmein" class="item-emoji">
-                <div class="item-info">
-                    <p class="item-name">Chowmein</p>
-                    <span class="item-price">Rs.150</span>
-                    <button class="add-cart-btn" onclick="addToCart('Chowmein',150)">Add to Cart</button>
-                </div>
-            </div>
+        <img
+            src="https://cdn-icons-png.flaticon.com/512/3514/3514491.png"
+            alt="Cart"
+            class="cart-icon"
+        >
 
-            <div class="menu-item">
-                <img src="https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=300" alt="Sandwich" class="item-emoji">
-                <div class="item-info">
-                    <p class="item-name">Sandwich</p>
-                    <span class="item-price">Rs.220</span>
-                    <button class="add-cart-btn" onclick="addToCart('Sandwich',220)">Add to Cart</button>
-                </div>
-            </div>
+        <span id="cartCount" class="cart-count"></span>
 
-            <div class="menu-item">
-                <img src="https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=300" alt="Fried Rice" class="item-emoji">
-                <div class="item-info">
-                    <p class="item-name">Fried Rice</p>
-                    <span class="item-price">Rs.200</span>
-                    <button class="add-cart-btn" onclick="addToCart('Fried Rice',200)">Add to Cart</button>
-                </div>
-            </div>
+    </a>
 
-            <div class="menu-item">
-                <img src="https://images.unsplash.com/photo-1579751626657-72bc17010498?w=300" alt="Pizza" class="item-emoji">
-                <div class="item-info">
-                    <p class="item-name">Pizza</p>
-                    <span class="item-price">Rs.450</span>
-                    <button class="add-cart-btn" onclick="addToCart('Pizza',450)">Add to Cart</button>
-                </div>
-            </div>
-        </div>
+</header>
 
-        <!-- DESSERTS -->
-        <div class="menu-column">
-            <h3 class="column-title">Desserts</h3>
+<div id="cartMessage" class="cart-message" role="status"></div>
 
-            <p class="sub-title">Ice-Cream</p>
+<section class="menu-intro">
 
-            <div class="menu-item">
-                <img src="https://images.unsplash.com/photo-1570197788417-0e82375c9371?w=300" alt="Butterscotch" class="item-emoji">
-                <div class="item-info">
-                    <p class="item-name">Butterscotch</p>
-                    <span class="item-price">Rs.150</span>
-                    <button class="add-cart-btn" onclick="addToCart('Butterscotch',150)">Add to Cart</button>
-                </div>
-            </div>
+    <p class="eyebrow">Fresh · Tasty · Made with Love</p>
 
-            <div class="menu-item">
-                <img src="https://images.unsplash.com/photo-1579954115545-a95591f28bfc?w=300" alt="Vanilla" class="item-emoji">
-                <div class="item-info">
-                    <p class="item-name">Vanilla</p>
-                    <span class="item-price">Rs.120</span>
-                    <button class="add-cart-btn" onclick="addToCart('Vanilla',120)">Add to Cart</button>
-                </div>
-            </div>
+    <h2 class="menu-title">Explore Our Menu</h2>
 
-            <div class="menu-item">
-                <img src="https://images.unsplash.com/photo-1567206563064-6f60f40a2b57?w=300" alt="Blueberry Ice Cream" class="item-emoji">
-                <div class="item-info">
-                    <p class="item-name">Blueberry</p>
-                    <span class="item-price">Rs.160</span>
-                    <button class="add-cart-btn" onclick="addToCart('Blueberry',160)">Add to Cart</button>
-                </div>
-            </div>
+    <p class="menu-description">
+        Discover your favorites and enjoy every bite.
+    </p>
 
-            <p class="sub-title">Cake</p>
+</section>
 
-            <div class="menu-item">
-                <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=300" alt="Chocolate Cake" class="item-emoji">
-                <div class="item-info">
-                    <p class="item-name">Chocolate Cake</p>
-                    <span class="item-price">Rs.400</span>
-                    <button class="add-cart-btn" onclick="addToCart('Chocolate Cake',400)">Add to Cart</button>
-                </div>
-            </div>
+<div class="search-wrapper">
 
-            <div class="menu-item">
-                <img src="https://images.unsplash.com/photo-1616541823729-00fe0aacd32c?w=300" alt="Red Velvet Cake" class="item-emoji">
-                <div class="item-info">
-                    <p class="item-name">Red Velvet</p>
-                    <span class="item-price">Rs.450</span>
-                    <button class="add-cart-btn" onclick="addToCart('Red Velvet',450)">Add to Cart</button>
-                </div>
-            </div>
+    <label class="search-box">
 
-            <div class="menu-item">
-                <img src="https://images.unsplash.com/photo-1571115177098-24ec42ed204d?w=300" alt="Pineapple Cake" class="item-emoji">
-                <div class="item-info">
-                    <p class="item-name">Pineapple Cake</p>
-                    <span class="item-price">Rs.380</span>
-                    <button class="add-cart-btn" onclick="addToCart('Pineapple Cake',380)">Add to Cart</button>
-                </div>
-            </div>
-        </div>
+        <span class="search-icon" aria-hidden="true">⌕</span>
 
-        <!-- DRINKS -->
-        <div class="menu-column">
-            <h3 class="column-title">Drinks</h3>
+        <input
+            type="search"
+            id="menuSearch"
+            placeholder="Search food, drinks, dessert..."
+            aria-label="Search menu items"
+        >
 
-            <div class="menu-item">
-                <img src="https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=300" alt="Virgin Mojito" class="item-emoji">
-                <div class="item-info">
-                    <p class="item-name">Virgin Mojito</p>
-                    <span class="item-price">Rs.150</span>
-                    <button class="add-cart-btn" onclick="addToCart('Virgin Mojito',150)">Add to Cart</button>
-                </div>
-            </div>
+    </label>
 
-            <div class="menu-item">
-                <img src="https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=300" alt="Oreo Shake" class="item-emoji">
-                <div class="item-info">
-                    <p class="item-name">Oreo Shake</p>
-                    <span class="item-price">Rs.180</span>
-                    <button class="add-cart-btn" onclick="addToCart('Oreo Shake',180)">Add to Cart</button>
-                </div>
-            </div>
+</div>
 
-            <div class="menu-item">
-                <img src="https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=300" alt="Cold Coffee" class="item-emoji">
-                <div class="item-info">
-                    <p class="item-name">Cold Coffee</p>
-                    <span class="item-price">Rs.160</span>
-                    <button class="add-cart-btn" onclick="addToCart('Cold Coffee',160)">Add to Cart</button>
-                </div>
-            </div>
+<div class="category-filters" aria-label="Filter menu by category">
 
-            <div class="menu-item">
-                <img src="https://images.unsplash.com/photo-1517701604599-bb29b565090c?w=300" alt="Iced Latte" class="item-emoji">
-                <div class="item-info">
-                    <p class="item-name">Iced Latte</p>
-                    <span class="item-price">Rs.170</span>
-                    <button class="add-cart-btn" onclick="addToCart('Iced Latte',170)">Add to Cart</button>
-                </div>
-            </div>
-        </div>
+    <button type="button" class="category-btn active" data-filter="all">
+        All Items
+    </button>
 
-    </div>
+    <button type="button" class="category-btn" data-filter="food">
+        Food
+    </button>
+
+    <button type="button" class="category-btn" data-filter="drinks">
+        Drinks
+    </button>
+
+    <button type="button" class="category-btn" data-filter="dessert">
+        Dessert
+    </button>
+
+</div>
+
+<main class="menu-grid" id="menuGrid"></main>
+
+<p id="emptyMessage" class="empty-message">
+    No items found. Try another search.
+</p>
+
 </div>
 
 <script>
-    // Read cart data saved in the browser
-    function getCart() {
-        try {
-            const savedCart = JSON.parse(localStorage.getItem("cart"));
-            return Array.isArray(savedCart) ? savedCart : [];
-        } catch (error) {
-            return [];
+"use strict";
+
+/* Static Food Items */
+
+const staticFoods = [
+
+    {
+        name: "Burger",
+        category: "food",
+        price: 300,
+        image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500"
+    },
+
+    {
+        name: "Momo",
+        category: "food",
+        price: 180,
+        image: "https://images.unsplash.com/photo-1625220194771-7ebdea0b70b9?w=500"
+    },
+
+    {
+        name: "Chowmein",
+        category: "food",
+        price: 150,
+        image: "https://images.unsplash.com/photo-1552611052-33e04de081de?w=500"
+    },
+
+    {
+        name: "Sandwich",
+        category: "food",
+        price: 220,
+        image: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=500"
+    },
+
+    {
+        name: "Fried Rice",
+        category: "food",
+        price: 200,
+        image: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=500"
+    },
+
+    {
+        name: "Pizza",
+        category: "food",
+        price: 450,
+        image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500"
+    },
+
+    {
+        name: "Butterscotch Ice Cream",
+        category: "dessert",
+        price: 150,
+        image: "https://images.unsplash.com/photo-1570197788417-0e82375c9371?w=500"
+    },
+
+    {
+        name: "Vanilla Ice Cream",
+        category: "dessert",
+        price: 120,
+        image: "https://images.unsplash.com/photo-1579954115545-a95591f28bfc?w=500"
+    },
+
+    {
+        name: "Blueberry Ice Cream",
+        category: "dessert",
+        price: 160,
+        image: "https://images.unsplash.com/photo-1567206563064-6f60f40a2b57?w=500"
+    },
+
+    {
+        name: "Chocolate Cake",
+        category: "dessert",
+        price: 400,
+        image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=500"
+    },
+
+    {
+        name: "Cheesecake",
+        category: "dessert",
+        price: 420,
+        image: "https://images.unsplash.com/photo-1533134242443-d4fd215305ad?w=500"
+    },
+
+    {
+        name: "Red Velvet Cake",
+        category: "dessert",
+        price: 450,
+        image: "https://images.unsplash.com/photo-1616541823729-00fe0aacd32c?w=500"
+    },
+
+    {
+        name: "Pineapple Cake",
+        category: "dessert",
+        price: 380,
+        image: "https://images.unsplash.com/photo-1571115177098-24ec42ed204d?w=500"
+    },
+
+    {
+        name: "Virgin Mojito",
+        category: "drinks",
+        price: 150,
+        image: "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=500"
+    },
+
+    {
+        name: "Oreo Shake",
+        category: "drinks",
+        price: 180,
+        image: "https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=500"
+    },
+
+    {
+        name: "Cold Coffee",
+        category: "drinks",
+        price: 160,
+        image: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=500"
+    },
+
+    {
+        name: "Iced Latte",
+        category: "drinks",
+        price: 170,
+        image: "https://images.unsplash.com/photo-1517701604599-bb29b565090c?w=500"
+    }
+
+];
+
+const menuGrid = document.getElementById("menuGrid");
+const searchInput = document.getElementById("menuSearch");
+const categoryButtons = document.querySelectorAll(".category-btn");
+const emptyMessage = document.getElementById("emptyMessage");
+
+let activeCategory = "all";
+
+const addedFoodKeys = new Set();
+
+/* Food Name Key */
+
+function foodNameKey(name) {
+
+    return String(name || "")
+        .normalize("NFKD")
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, "");
+
+}
+
+/* Normalize Category */
+
+function normalizeCategory(category) {
+
+    const value = String(category || "").trim().toLowerCase();
+
+    if (["food", "foods"].includes(value)) return "food";
+
+    if (
+        ["drink", "drinks", "beverage", "beverages"].includes(value)
+    ) return "drinks";
+
+    if (
+        ["dessert", "desserts", "cake", "cakes", "ice cream"].includes(value)
+    ) return "dessert";
+
+    return value;
+
+}
+
+/* Create Food Card */
+
+function createFoodCard(food) {
+
+    const name = String(
+        food.name || food.food_name || ""
+    ).trim();
+
+    const price = Number(food.price);
+
+    const category = normalizeCategory(
+        food.category || food.category_name
+    );
+
+    if (!name || !Number.isFinite(price) || price < 0) return;
+
+    if (!["food", "drinks", "dessert"].includes(category)) return;
+
+    const key = foodNameKey(name);
+
+    if (!key || addedFoodKeys.has(key)) return;
+
+    addedFoodKeys.add(key);
+
+    const card = document.createElement("article");
+
+    card.className = "menu-item";
+    card.dataset.category = category;
+
+    const image = document.createElement("img");
+
+    image.className = "item-image";
+    image.alt = name;
+    image.loading = "lazy";
+
+    image.src =
+        food.image ||
+        food.image_path ||
+        food.food_image ||
+        "";
+
+    image.onerror = function() {
+
+        this.onerror = null;
+        this.style.display = "none";
+
+    };
+
+    const info = document.createElement("div");
+
+    info.className = "item-info";
+
+    const categoryLabel = document.createElement("span");
+
+    categoryLabel.className = "item-category";
+
+    categoryLabel.textContent =
+        category === "food" ? "Food" :
+        category === "drinks" ? "Drinks" :
+        "Dessert";
+
+    const itemName = document.createElement("p");
+
+    itemName.className = "item-name";
+    itemName.textContent = name;
+
+    const bottom = document.createElement("div");
+
+    bottom.className = "item-bottom";
+
+    const itemPrice = document.createElement("span");
+
+    itemPrice.className = "item-price";
+
+    itemPrice.textContent =
+        "Rs." + price.toLocaleString("en-IN");
+
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.className = "add-cart-btn";
+    button.textContent = "Add to Cart";
+
+    button.addEventListener("click", function() {
+
+        addToCart(name, price);
+
+    });
+
+    bottom.append(itemPrice, button);
+
+    info.append(categoryLabel, itemName, bottom);
+
+    card.append(image, info);
+
+    menuGrid.appendChild(card);
+
+}
+
+/* Load Static Foods */
+
+staticFoods.forEach(createFoodCard);
+
+/* Get Cart */
+
+function getCart() {
+
+    try {
+
+        const cart = JSON.parse(localStorage.getItem("cart"));
+
+        return Array.isArray(cart) ? cart : [];
+
+    } catch (error) {
+
+        return [];
+
+    }
+
+}
+
+/* Update Cart Count */
+
+function updateCartCount() {
+
+    const total = getCart().reduce(function(sum, item) {
+
+        return sum + (Number(item.quantity) || 1);
+
+    }, 0);
+
+    document.getElementById("cartCount").textContent =
+        total > 0 ? total : "";
+
+}
+
+/* UPDATE MY ORDERS NOTIFICATION */
+
+async function updateOrdersCount() {
+
+    try {
+
+        const response = await fetch(
+            "../get_confirmed_count.php",
+            {
+                method: "GET",
+                cache: "no-store"
+            }
+        );
+
+        if (!response.ok) {
+
+            throw new Error("Could not load notification count.");
+
         }
+
+        const data = await response.json();
+
+        const badge = document.getElementById("ordersCount");
+
+        if (badge) {
+
+            const count = Number(data.count) || 0;
+
+            badge.textContent = count > 0 ? count : "";
+
+        }
+
+    } catch (error) {
+
+        console.error("Orders notification error:", error);
+
     }
 
-    // Show the total number of items beside the cart icon
-    function updateCartCount() {
-        const cart = getCart();
+}
 
-        const totalItems = cart.reduce(function(total, item) {
-            return total + (Number(item.quantity) || 1);
-        }, 0);
+/* Cart Message */
 
-        const countElement = document.getElementById("cartCount");
+let messageTimeout;
 
-        countElement.textContent = totalItems > 0 ? totalItems : "";
-    }
+function showCartMessage(message) {
 
-    // Add an item or increase its quantity
-    function addToCart(name, price) {
-        const cart = getCart();
+    const element = document.getElementById("cartMessage");
 
-        const existingItem = cart.find(function(item) {
-            return item.name === name;
+    element.textContent = message;
+
+    element.classList.add("show");
+
+    clearTimeout(messageTimeout);
+
+    messageTimeout = setTimeout(function() {
+
+        element.classList.remove("show");
+
+    }, 1800);
+
+}
+
+/* Add to Cart */
+
+function addToCart(name, price) {
+
+    const cart = getCart();
+
+    const key = foodNameKey(name);
+
+    const existing = cart.find(function(item) {
+
+        return foodNameKey(item.name) === key;
+
+    });
+
+    if (existing) {
+
+        existing.quantity =
+            (Number(existing.quantity) || 1) + 1;
+
+    } else {
+
+        cart.push({
+
+            name: name,
+            price: Number(price),
+            quantity: 1
+
         });
 
-        if (existingItem) {
-            existingItem.quantity = (Number(existingItem.quantity) || 1) + 1;
-        } else {
-            cart.push({
-                name: name,
-                price: price,
-                quantity: 1
-            });
-        }
-
-        localStorage.setItem("cart", JSON.stringify(cart));
-
-        updateCartCount();
-        showCartMessage(name + " added to cart!");
     }
 
-    // Show a small message instead of a popup alert
-    let messageTimeout;
+    localStorage.setItem("cart", JSON.stringify(cart));
 
-    function showCartMessage(message) {
-        const messageElement = document.getElementById("cartMessage");
+    updateCartCount();
 
-        messageElement.textContent = message;
-        messageElement.classList.add("show");
+    showCartMessage(name + " added to cart!");
 
-        clearTimeout(messageTimeout);
+}
 
-        messageTimeout = setTimeout(function() {
-            messageElement.classList.remove("show");
-        }, 1800);
+/* Filter Menu */
+
+function filterMenu() {
+
+    const items = menuGrid.querySelectorAll(".menu-item");
+
+    const searchText =
+        searchInput.value.trim().toLowerCase();
+
+    let visibleCount = 0;
+
+    items.forEach(function(item) {
+
+        const name =
+            item.querySelector(".item-name").textContent.toLowerCase();
+
+        const category =
+            normalizeCategory(item.dataset.category);
+
+        const categoryMatch =
+            activeCategory === "all" ||
+            category === activeCategory;
+
+        const categorySearch =
+            (
+                ["food", "foods"].includes(searchText) &&
+                category === "food"
+            ) ||
+            (
+                ["drink", "drinks", "beverage", "beverages"].includes(searchText) &&
+                category === "drinks"
+            ) ||
+            (
+                ["dessert", "desserts", "cake", "cakes", "ice cream"].includes(searchText) &&
+                category === "dessert"
+            );
+
+        const searchMatch =
+            searchText === "" ||
+            name.includes(searchText) ||
+            categorySearch;
+
+        const showItem = categoryMatch && searchMatch;
+
+        item.hidden = !showItem;
+
+        if (showItem) visibleCount++;
+
+    });
+
+    emptyMessage.classList.toggle(
+        "show",
+        visibleCount === 0
+    );
+
+}
+
+/* Category Buttons */
+
+categoryButtons.forEach(function(button) {
+
+    button.addEventListener("click", function() {
+
+        activeCategory = button.dataset.filter;
+
+        categoryButtons.forEach(function(btn) {
+
+            btn.classList.toggle(
+                "active",
+                btn === button
+            );
+
+        });
+
+        filterMenu();
+
+    });
+
+});
+
+/* Search */
+
+searchInput.addEventListener("input", filterMenu);
+
+/* Load Admin Foods */
+
+async function loadAdminFoods() {
+
+    try {
+
+        const response = await fetch(
+            "../get_foods.php",
+            {
+                cache: "no-store"
+            }
+        );
+
+        if (!response.ok) {
+
+            throw new Error("Could not load admin foods.");
+
+        }
+
+        const foods = await response.json();
+
+        if (!Array.isArray(foods)) {
+
+            throw new Error(
+                "get_foods.php must return a JSON array."
+            );
+
+        }
+
+        foods.forEach(createFoodCard);
+
+    } catch (error) {
+
+        console.error("Admin food loading error:", error);
+
+    } finally {
+
+        filterMenu();
+
     }
 
-    // Display the saved cart count when the menu opens
-    document.addEventListener("DOMContentLoaded", function() {
-        updateCartCount();
-    });
+}
 
-    // Update the count if cart data changes in another browser tab
-    window.addEventListener("storage", function(event) {
-        if (event.key === "cart") {
-            updateCartCount();
-        }
-    });
+/* Initial Loading */
+
+updateCartCount();
+
+updateOrdersCount();
+
+filterMenu();
+
+loadAdminFoods();
+
+/* Refresh Notification Every 5 Seconds */
+
+setInterval(updateOrdersCount, 5000);
+
+/* Refresh Cart Count */
+
+window.addEventListener("storage", function(event) {
+
+    if (event.key === "cart") {
+
+        updateCartCount();
+
+    }
+
+});
+
 </script>
+
 </body>
 </html>

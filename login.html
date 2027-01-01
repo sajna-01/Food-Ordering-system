@@ -36,8 +36,6 @@
             box-shadow: 0 12px 35px rgba(160, 50, 85, 0.12);
         }
 
-        /* BURGER - TOP LEFT CORNER */
-
         .burger-image {
             position: absolute;
             top: 10px;
@@ -47,8 +45,6 @@
             object-fit: contain;
         }
 
-        /* MOMO - TOP RIGHT CORNER */
-
         .momo-image {
             position: absolute;
             top: 10px;
@@ -57,8 +53,6 @@
             height: 76px;
             object-fit: contain;
         }
-
-        /* SMALL FOODIE LOGO AT TOP CENTER */
 
         .foodie-logo {
             text-align: center;
@@ -72,8 +66,6 @@
         .foodie-logo span {
             color: #e62950;
         }
-
-        /* WELCOME TEXT - BLACK */
 
         .welcome-section {
             text-align: center;
@@ -92,8 +84,6 @@
             font-size: 13px;
         }
 
-        /* ERROR MESSAGE */
-
         .error-message {
             display: none;
             background: #fff0f2;
@@ -104,8 +94,6 @@
             font-size: 12px;
             margin-bottom: 16px;
         }
-
-        /* EMAIL AND PASSWORD - BLACK LABELS */
 
         .form-group {
             margin-bottom: 18px;
@@ -141,24 +129,6 @@
             box-shadow: 0 0 0 3px rgba(230, 41, 80, 0.10);
         }
 
-        /* FORGOT PASSWORD */
-
-        .forgot-password {
-            display: block;
-            text-align: right;
-            color: #000000;
-            font-size: 12px;
-            text-decoration: none;
-            margin-top: -4px;
-            margin-bottom: 22px;
-        }
-
-        .forgot-password:hover {
-            text-decoration: underline;
-        }
-
-        /* RED LOGIN BUTTON */
-
         .login-btn {
             width: 100%;
             height: 47px;
@@ -177,8 +147,6 @@
             background: #c91d43;
         }
 
-        /* SIGN UP */
-
         .signup-text {
             text-align: center;
             color: #000000;
@@ -195,8 +163,6 @@
         .signup-text a:hover {
             text-decoration: underline;
         }
-
-        /* MOBILE RESPONSIVE */
 
         @media (max-width: 480px) {
             .login-container {
@@ -233,17 +199,9 @@
 
     <main class="login-container">
 
-        <img
-            src="images/smallburger.png"
-            alt="Burger"
-            class="burger-image"
-        >
+        <img src="images/smallburger.png" alt="Burger" class="burger-image">
 
-        <img
-            src="images/momo.png"
-            alt="Momo"
-            class="momo-image"
-        >
+        <img src="images/momo.png" alt="Momo" class="momo-image">
 
         <h1 class="foodie-logo">Foodie<span>♥</span></h1>
 
@@ -279,8 +237,6 @@
                     required
                 >
             </div>
-
-            <a href="#" class="forgot-password">Forgot Password?</a>
 
             <button type="submit" class="login-btn">Login</button>
 

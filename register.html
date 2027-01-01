@@ -27,33 +27,30 @@ body {
     padding: 10px 15px;
 }
 
-/* FOODIE LOGO */
 .logo {
     font-family: 'Grand Hotel', cursive;
     font-size: 52px;
     font-weight: bold;
     color: #d93662;
     line-height: 1;
-    margin-bottom: 10px;
+    margin-bottom: 13px;
 }
 
-/* WHITE CARD */
 .signup-card {
     width: 100%;
-    max-width: 380px;
+    max-width: 420px;
     background: #fff;
-    padding: 20px 28px;
+    padding: 28px 32px;
     border-radius: 18px;
     box-shadow: 0 10px 30px rgba(180, 57, 97, 0.15);
 }
 
-/* CHEF PHOTO */
 .chef-photo {
     display: block;
-    width: 75px;
-    height: 75px;
+    width: 85px;
+    height: 85px;
     object-fit: contain;
-    margin: 0 auto 5px;
+    margin: 0 auto 8px;
 }
 
 .signup-card h1 {
@@ -70,7 +67,6 @@ body {
     margin-bottom: 15px;
 }
 
-/* INPUT FIELDS */
 .input-group {
     margin-bottom: 10px;
 }
@@ -78,21 +74,21 @@ body {
 .input-group label {
     display: block;
     color: #51434b;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
-    margin-bottom: 4px;
+    margin-bottom: 5px;
 }
 
 .input-group input {
     width: 100%;
-    height: 37px;
+    height: 43px;
     padding: 0 11px;
     border: 1px solid #eadde2;
     border-radius: 7px;
     outline: none;
     background: #fffafb;
     font-family: 'Poppins', sans-serif;
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .input-group input:focus {
@@ -100,16 +96,37 @@ body {
     box-shadow: 0 0 0 2px rgba(223, 99, 137, 0.10);
 }
 
-/* REGISTER BUTTON */
+.input-group input.invalid {
+    border-color: #d93662;
+}
+
+.field-error {
+    display: block;
+    color: #d71943;
+    font-size: 10px;
+    margin-top: 3px;
+}
+
+.form-error {
+    display: none;
+    background: #fff0f2;
+    color: #d71943;
+    border: 1px solid #f2a5b4;
+    padding: 8px;
+    border-radius: 7px;
+    font-size: 10px;
+    margin-bottom: 10px;
+}
+
 .register-btn {
     width: 100%;
-    height: 39px;
+    height: 43px;
     border: none;
     border-radius: 7px;
     background: #d93662;
     color: white;
     font-family: 'Poppins', sans-serif;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
     cursor: pointer;
     margin-top: 3px;
@@ -119,7 +136,6 @@ body {
     background: #bd2851;
 }
 
-/* SIGN IN */
 .login-text {
     text-align: center;
     color: #8e858c;
@@ -133,7 +149,6 @@ body {
     text-decoration: none;
 }
 
-/* SMALL SCREENS */
 @media (max-height: 750px) {
     body {
         justify-content: flex-start;
@@ -181,78 +196,208 @@ body {
 
 <body>
 
-    <div class="logo">Foodie</div>
+<div class="logo">Foodie</div>
 
-    <div class="signup-card">
+<div class="signup-card">
 
-        <!-- Chef photo: keep chef.png inside CSS/images -->
-        <img
-            src="images/chef.png"
-            alt="Chef"
-            class="chef-photo"
-            onerror="this.style.display='none';"
-        >
+    <img src="images/chef.png"
+         alt="Chef"
+         class="chef-photo"
+         onerror="this.style.display='none';">
 
-        <h1>Create Account</h1>
+    <h1>Create Account</h1>
 
-        <p class="subtitle">
-            Sign Up to Continue to Foodie
-        </p>
+    <p class="subtitle">
+        Sign Up to Continue to Foodie
+    </p>
 
-        <form action="../register.php" method="POST">
+    <div class="form-error" id="formError"></div>
 
-            <div class="input-group">
-                <label for="full_name">Full Name</label>
-                <input type="text" id="full_name"
-                       name="full_name"
-                       placeholder="Enter your full name"
-                       required>
-            </div>
+    <!-- Form Submission -->
+    <form action="register.php"
+          method="POST"
+          id="registerForm"
+          novalidate>
 
-            <div class="input-group">
-                <label for="email">Email</label>
-                <input type="email" id="email"
-                       name="email"
-                       placeholder="Enter your email"
-                       required>
-            </div>
+        <div class="input-group">
+            <label for="full_name">Full Name</label>
+            <input type="text"
+                   id="full_name"
+                   name="full_name"
+                   placeholder="Enter your full name"
+                   required>
+            <small class="field-error"></small>
+        </div>
 
-            <div class="input-group">
-                <label for="phone">Phone Number</label>
-                <input type="tel" id="phone"
-                       name="phone"
-                       placeholder="Enter your phone number"
-                       required>
-            </div>
+        <div class="input-group">
+            <label for="email">Email</label>
+            <input type="email"
+                   id="email"
+                   name="email"
+                   placeholder="Enter your email"
+                   required>
+            <small class="field-error"></small>
+        </div>
 
-            <div class="input-group">
-                <label for="password">Password</label>
-                <input type="password" id="password"
-                       name="password"
-                       placeholder="Create a password"
-                       required>
-            </div>
+        <div class="input-group">
+            <label for="phone">Phone Number</label>
+            <input type="tel"
+                   id="phone"
+                   name="phone"
+                   placeholder="Enter your phone number"
+                   maxlength="10"
+                   required>
+            <small class="field-error"></small>
+        </div>
 
-            <div class="input-group">
-                <label for="confirm_password">Confirm Password</label>
-                <input type="password" id="confirm_password"
-                       name="confirm_password"
-                       placeholder="Confirm your password"
-                       required>
-            </div>
+        <div class="input-group">
+            <label for="password">Password</label>
+            <input type="password"
+                   id="password"
+                   name="password"
+                   placeholder="Create a password"
+                   required>
+            <small class="field-error"></small>
+        </div>
 
-            <button type="submit" class="register-btn">
-                Register
-            </button>
+        <div class="input-group">
+            <label for="confirm_password">Confirm Password</label>
+            <input type="password"
+                   id="confirm_password"
+                   name="confirm_password"
+                   placeholder="Confirm your password"
+                   required>
+            <small class="field-error"></small>
+        </div>
 
-        </form>
+        <button type="submit" class="register-btn">
+            Register
+        </button>
 
-        <p class="login-text">
-            Already have an account?
-            <a href="login.html">Sign In</a>
-        </p>
+    </form>
 
-    </div>
+    <p class="login-text">
+        Already have an account?
+        <a href="login.html">Sign In</a>
+    </p>
+
+</div>
+
+<script>
+
+const form = document.getElementById("registerForm");
+
+const fullName = document.getElementById("full_name");
+const email = document.getElementById("email");
+const phone = document.getElementById("phone");
+const password = document.getElementById("password");
+const confirmPassword = document.getElementById("confirm_password");
+
+const formError = document.getElementById("formError");
+
+function showError(input, message) {
+    const group = input.closest(".input-group");
+    group.querySelector(".field-error").textContent = message;
+    input.classList.add("invalid");
+}
+
+function clearError(input) {
+    const group = input.closest(".input-group");
+    group.querySelector(".field-error").textContent = "";
+    input.classList.remove("invalid");
+}
+
+function validateForm() {
+
+    let valid = true;
+
+    [fullName, email, phone, password, confirmPassword]
+        .forEach(input => clearError(input));
+
+    formError.style.display = "none";
+
+    // Full Name Validation
+    if (fullName.value.trim() === "") {
+        showError(fullName, "Full name is required.");
+        valid = false;
+    }
+    else if (!/^[A-Za-z ]+$/.test(fullName.value.trim())) {
+        showError(fullName, "Name must contain letters only.");
+        valid = false;
+    }
+
+    // Email Validation
+    if (email.value.trim() === "") {
+        showError(email, "Email is required.");
+        valid = false;
+    }
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) {
+        showError(email, "Please enter a valid email address.");
+        valid = false;
+    }
+
+    // Phone Validation
+    if (phone.value.trim() === "") {
+        showError(phone, "Phone number is required.");
+        valid = false;
+    }
+    else if (!/^[0-9]{10}$/.test(phone.value.trim())) {
+        showError(phone, "Phone number must contain exactly 10 digits.");
+        valid = false;
+    }
+
+    // Password Validation
+    if (password.value === "") {
+        showError(password, "Password is required.");
+        valid = false;
+    }
+    else if (password.value.length < 8) {
+        showError(password, "Password must be at least 8 characters.");
+        valid = false;
+    }
+    else if (!/(?=.*[A-Za-z])(?=.*[0-9])/.test(password.value)) {
+        showError(password, "Password must contain letters and numbers.");
+        valid = false;
+    }
+
+    // Confirm Password Validation
+    if (confirmPassword.value === "") {
+        showError(confirmPassword, "Please confirm your password.");
+        valid = false;
+    }
+    else if (password.value !== confirmPassword.value) {
+        showError(confirmPassword, "Passwords do not match.");
+        valid = false;
+    }
+
+    if (!valid) {
+        formError.textContent = "Please correct the errors above.";
+        formError.style.display = "block";
+    }
+
+    return valid;
+}
+
+// Validate Before Submit
+form.addEventListener("submit", function(event) {
+
+    if (!validateForm()) {
+        event.preventDefault();
+    }
+
+});
+
+// Clear Error When Editing
+[fullName, email, phone, password, confirmPassword].forEach(input => {
+
+    input.addEventListener("input", function() {
+        clearError(input);
+        formError.style.display = "none";
+    });
+
+});
+
+</script>
 
 </body>
 </html>
