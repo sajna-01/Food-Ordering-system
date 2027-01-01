@@ -51,7 +51,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 }
 
 $categories = $conn->query(
-    "SELECT category_id, category_name FROM categories ORDER BY category_id"
+    "SELECT category_id, category_name
+     FROM categories
+     ORDER BY category_id"
 );
 ?>
 
@@ -60,6 +62,7 @@ $categories = $conn->query(
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>Add Food | Foodie Admin</title>
 
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -140,6 +143,12 @@ textarea {
     resize: vertical;
 }
 
+.hint {
+    color: #8b7d86;
+    font-size: 12px;
+    margin-top: 6px;
+}
+
 button {
     width: 100%;
     padding: 13px;
@@ -188,13 +197,18 @@ button:hover {
 </head>
 
 <body>
+
 <div class="container">
 
     <a class="back" href="dashboard.php">← Back to Dashboard</a>
 
     <div class="form-card">
+
         <h1>🍕 Add New Food</h1>
-        <p class="subtitle">Enter food details to add an item to your menu.</p>
+
+        <p class="subtitle">
+            Enter food details to add an item to your menu.
+        </p>
 
         <?php if ($message !== ""): ?>
             <div class="message <?= htmlspecialchars($messageType) ?>">
@@ -203,48 +217,62 @@ button:hover {
         <?php endif; ?>
 
         <form method="POST">
+
             <label for="food_name">Food Name</label>
+
             <input
                 type="text"
                 id="food_name"
                 name="food_name"
-                placeholder="e.g. Chicken Pizza"
+                placeholder="e.g. Veg Momo"
                 required
             >
 
             <label for="category_id">Category</label>
+
             <select id="category_id" name="category_id" required>
+
                 <option value="">Select Category</option>
 
                 <?php if ($categories): ?>
                     <?php while ($cat = $categories->fetch_assoc()): ?>
+
                         <option value="<?= (int)$cat["category_id"] ?>">
                             <?= htmlspecialchars($cat["category_name"]) ?>
                         </option>
+
                     <?php endwhile; ?>
                 <?php endif; ?>
+
             </select>
 
             <label for="price">Price (Rs.)</label>
+
             <input
                 type="number"
                 id="price"
                 name="price"
                 min="0.01"
                 step="0.01"
-                placeholder="e.g. 350"
+                placeholder="e.g. 180"
                 required
             >
 
-            <label for="image">Image Path or URL</label>
+            <label for="image">Food Image URL</label>
+
             <input
-                type="text"
+                type="url"
                 id="image"
                 name="image"
-                placeholder="e.g. images/pizza.jpg"
+                placeholder="Paste food image URL here"
             >
 
+            <p class="hint">
+                Copy an image address from Google Images and paste it here.
+            </p>
+
             <label for="description">Description</label>
+
             <textarea
                 id="description"
                 name="description"
@@ -252,8 +280,12 @@ button:hover {
             ></textarea>
 
             <button type="submit">+ Add Food Item</button>
+
         </form>
+
     </div>
+
 </div>
+
 </body>
 </html>

@@ -19,7 +19,7 @@ $sql = "SELECT user_id, full_name, email, phone FROM users
         WHERE full_name LIKE ?
         OR email LIKE ?
         OR phone LIKE ?
-        ORDER BY user_id DESC";
+        ORDER BY user_id ASC";
 
 $stmt = $conn->prepare($sql);
 

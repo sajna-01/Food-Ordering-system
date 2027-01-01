@@ -9,7 +9,6 @@ if (!isset($_SESSION['admin_id'])) {
 
 require_once "../db.php";
 
-// Find database columns safely
 function getColumns($conn, $table)
 {
     $columns = [];
@@ -31,7 +30,6 @@ function findCol($columns, $options)
             return $option;
         }
     }
-
     return null;
 }
 
@@ -50,6 +48,7 @@ $orderUser = findCol($oc, ['user_id']);
 $orderTotal = findCol($oc, ['total_amount', 'grand_total', 'total']);
 $orderDate = findCol($oc, ['created_at', 'order_date', 'date']);
 $orderStatus = findCol($oc, ['status']);
+$confirmedAt = findCol($oc, ['confirmed_at']);
 
 $userId = findCol($uc, ['user_id', 'id']);
 $userName = findCol($uc, ['full_name', 'username', 'name']);
@@ -76,16 +75,16 @@ $allowedStatuses = [
 $success = "";
 $error = "";
 
-// Update order status in the same file
+// Update order status
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     if (!$orderId || !$orderStatus) {
         $error = "Order ID or status column was not found.";
+    } elseif (!$confirmedAt) {
+        $error = "Please add the confirmed_at column to the orders table first.";
     } else {
-        $postedOrderId = isset($_POST['order_id'])
-            ? (int)$_POST['order_id']
-            : 0;
 
+        $postedOrderId = (int)($_POST['order_id'] ?? 0);
         $newStatus = $_POST['status'] ?? '';
 
         if (
@@ -94,10 +93,28 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         ) {
             $error = "Invalid order ID or status.";
         } else {
-            $stmt = mysqli_prepare(
-                $conn,
-                "UPDATE orders SET `$orderStatus` = ? WHERE `$orderId` = ?"
-            );
+
+            // First confirmation time is saved permanently.
+            if ($newStatus === "Confirmed") {
+
+                $sql = "
+                    UPDATE orders
+                    SET `$orderStatus` = ?,
+                        `$confirmedAt` = COALESCE(`$confirmedAt`, NOW())
+                    WHERE `$orderId` = ?
+                ";
+
+            } else {
+
+                // Other status changes do not erase confirmation time.
+                $sql = "
+                    UPDATE orders
+                    SET `$orderStatus` = ?
+                    WHERE `$orderId` = ?
+                ";
+            }
+
+            $stmt = mysqli_prepare($conn, $sql);
 
             if ($stmt) {
                 mysqli_stmt_bind_param(
@@ -117,7 +134,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
                 mysqli_stmt_close($stmt);
             } else {
-                $error = "Database query failed.";
+                $error = "Database query failed: " . mysqli_error($conn);
             }
         }
     }
@@ -129,13 +146,12 @@ if (isset($_GET['updated'])) {
 
 $orders = [];
 
-// Check required database columns
 if (
     !$orderId || !$orderUser || !$userId ||
-    !$itemOrder || !$itemFood || !$foodId || !$foodName ||
-    !$orderStatus
+    !$itemOrder || !$itemFood || !$foodId ||
+    !$foodName || !$orderStatus
 ) {
-    $error = "Required database columns were not found. Please check your database tables.";
+    $error = "Required database columns were not found.";
 } else {
 
     $nameSQL = $userName
@@ -173,7 +189,6 @@ if (
     }
 }
 
-// Get food items for each order
 function loadItems(
     $conn,
     $orderNumber,
@@ -186,16 +201,11 @@ function loadItems(
     $foodPrice
 ) {
     $qtySQL = $itemQty ? "oi.`$itemQty`" : "1";
-
-    $priceSQL = $foodPrice
-        ? "f.`$foodPrice`"
-        : "NULL";
+    $priceSQL = $foodPrice ? "f.`$foodPrice`" : "NULL";
 
     $subtotalSQL = $itemSubtotal
         ? "oi.`$itemSubtotal`"
-        : ($foodPrice
-            ? "f.`$foodPrice` * $qtySQL"
-            : "0");
+        : ($foodPrice ? "f.`$foodPrice` * $qtySQL" : "0");
 
     $sql = "
         SELECT
@@ -228,7 +238,6 @@ function loadItems(
     }
 
     mysqli_stmt_close($stmt);
-
     return $items;
 }
 ?>
@@ -236,241 +245,223 @@ function loadItems(
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manage Orders | Foodie Admin</title>
 
-    <title>Manage Orders | Foodie Admin</title>
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
 
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+body {
+    font-family: Arial, sans-serif;
+    background: #FADADD;
+    color: #444;
+    padding: 30px;
+}
 
-        body {
-            font-family: Arial, sans-serif;
-            background: #FADADD;
-            color: #444;
-            padding: 30px;
-        }
+.container {
+    max-width: 1200px;
+    margin: auto;
+}
 
-        .container {
-            max-width: 1200px;
-            margin: auto;
-        }
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
 
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 15px;
-            flex-wrap: wrap;
-            margin-bottom: 25px;
-        }
+h1 {
+    color: #d94f78;
+    font-size: 30px;
+}
 
-        h1 {
-            color: #d94f78;
-            font-size: 30px;
-        }
+.subtitle {
+    color: #777;
+    margin-top: 8px;
+}
 
-        .subtitle {
-            color: #777;
-            margin-top: 8px;
-        }
+.btn {
+    display: inline-block;
+    padding: 10px 16px;
+    border-radius: 7px;
+    text-decoration: none;
+    font-size: 14px;
+}
 
-        .btn {
-            display: inline-block;
-            padding: 10px 16px;
-            border-radius: 7px;
-            text-decoration: none;
-            font-size: 14px;
-        }
+.back-btn {
+    background: #f393a3;
+    color: white;
+}
 
-        .back-btn {
-            background: #f393a3;
-            color: white;
-        }
+.summary, .order-card {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    box-shadow: 0 4px 18px rgba(200, 100, 130, 0.10);
+    margin-bottom: 22px;
+}
 
-        .summary {
-            background: white;
-            padding: 22px;
-            border-radius: 12px;
-            box-shadow: 0 4px 18px rgba(200, 100, 130, 0.10);
-            margin-bottom: 22px;
-        }
+.summary h2 {
+    font-size: 15px;
+    color: #777;
+    margin-bottom: 8px;
+}
 
-        .summary h2 {
-            font-size: 15px;
-            color: #777;
-            margin-bottom: 8px;
-        }
+.summary p {
+    font-size: 28px;
+    font-weight: bold;
+    color: #d94f78;
+}
 
-        .summary p {
-            font-size: 28px;
-            font-weight: bold;
-            color: #d94f78;
-        }
+.order-header {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    border-bottom: 1px solid #f3dce4;
+    padding-bottom: 15px;
+    margin-bottom: 17px;
+}
 
-        .order-card {
-            background: white;
-            border-radius: 12px;
-            padding: 22px;
-            margin-bottom: 22px;
-            box-shadow: 0 4px 18px rgba(200, 100, 130, 0.10);
-        }
+.order-header h2 {
+    color: #d94f78;
+    font-size: 20px;
+    margin-bottom: 7px;
+}
 
-        .order-header {
-            display: flex;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 12px;
-            border-bottom: 1px solid #f3dce4;
-            padding-bottom: 15px;
-            margin-bottom: 17px;
-        }
+.order-date {
+    color: #888;
+    font-size: 13px;
+}
 
-        .order-header h2 {
-            color: #d94f78;
-            font-size: 20px;
-            margin-bottom: 7px;
-        }
+.total {
+    color: #c83e6a;
+    font-size: 20px;
+    font-weight: bold;
+}
 
-        .order-date {
-            color: #888;
-            font-size: 13px;
-        }
+.customer, .status-box {
+    background: #fff7fa;
+    border-radius: 9px;
+    padding: 15px;
+    margin-bottom: 18px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
 
-        .total {
-            color: #c83e6a;
-            font-size: 20px;
-            font-weight: bold;
-        }
+.customer strong, .status-box label {
+    color: #8e3854;
+    font-weight: bold;
+}
 
-        .customer {
-            background: #fff7fa;
-            border-radius: 9px;
-            padding: 15px;
-            margin-bottom: 18px;
-            line-height: 1.8;
-            overflow-wrap: anywhere;
-        }
+.status-box label {
+    display: block;
+    margin-bottom: 10px;
+}
 
-        .customer strong {
-            color: #8e3854;
-        }
+.status-box select {
+    padding: 10px;
+    border: 1px solid #e8b9c8;
+    border-radius: 6px;
+    background: white;
+    margin-right: 8px;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
 
-        .status-box {
-            background: #fff7fa;
-            padding: 15px;
-            border-radius: 9px;
-            margin-bottom: 20px;
-        }
+.update-btn {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 6px;
+    background: #d94f78;
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
+}
 
-        .status-box label {
-            display: block;
-            color: #8e3854;
-            font-weight: bold;
-            margin-bottom: 10px;
-        }
+.update-btn:hover {
+    background: #c83e6a;
+}
 
-        .status-box select {
-            padding: 10px;
-            border: 1px solid #e8b9c8;
-            border-radius: 6px;
-            background: white;
-            margin-right: 8px;
-            margin-bottom: 8px;
-            font-size: 14px;
-        }
+.items-title {
+    color: #8e3854;
+    font-size: 16px;
+    margin-bottom: 10px;
+}
 
-        .update-btn {
-            padding: 10px 16px;
-            border: none;
-            border-radius: 6px;
-            background: #d94f78;
-            color: white;
-            cursor: pointer;
-            font-size: 14px;
-        }
+.table-wrapper {
+    overflow-x: auto;
+}
 
-        .update-btn:hover {
-            background: #c83e6a;
-        }
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 450px;
+}
 
-        .items-title {
-            color: #8e3854;
-            font-size: 16px;
-            margin-bottom: 10px;
-        }
+th {
+    background: #fbe0e8;
+    color: #8e3854;
+    text-align: left;
+    padding: 12px;
+    font-size: 13px;
+}
 
-        .table-wrapper {
-            overflow-x: auto;
-        }
+td {
+    padding: 12px;
+    border-bottom: 1px solid #f2e5e9;
+    font-size: 14px;
+}
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 450px;
-        }
+.empty {
+    background: white;
+    padding: 35px;
+    text-align: center;
+    border-radius: 12px;
+    color: #888;
+}
 
-        th {
-            background: #fbe0e8;
-            color: #8e3854;
-            text-align: left;
-            padding: 12px;
-            font-size: 13px;
-        }
+.error {
+    background: #ffe6e6;
+    color: #a12626;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    overflow-wrap: anywhere;
+}
 
-        td {
-            padding: 12px;
-            border-bottom: 1px solid #f2e5e9;
-            font-size: 14px;
-        }
+.success {
+    background: #e5f7e9;
+    color: #26743a;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
 
-        .empty {
-            background: white;
-            padding: 35px;
-            text-align: center;
-            border-radius: 12px;
-            color: #888;
-        }
+@media (max-width: 600px) {
+    body {
+        padding: 15px;
+    }
 
-        .error {
-            background: #ffe6e6;
-            color: #a12626;
-            padding: 15px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            overflow-wrap: anywhere;
-        }
+    h1 {
+        font-size: 24px;
+    }
 
-        .success {
-            background: #e5f7e9;
-            color: #26743a;
-            padding: 15px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-        }
-
-        @media (max-width: 600px) {
-            body {
-                padding: 15px;
-            }
-
-            h1 {
-                font-size: 24px;
-            }
-
-            .order-card {
-                padding: 15px;
-            }
-        }
-    </style>
+    .order-card {
+        padding: 15px;
+    }
+}
+</style>
 </head>
 
 <body>
-
 <div class="container">
 
     <div class="header">
@@ -487,17 +478,11 @@ function loadItems(
     </div>
 
     <?php if ($success !== ''): ?>
-        <div class="success">
-            <?= e($success) ?>
-        </div>
+        <div class="success"><?= e($success) ?></div>
     <?php endif; ?>
 
     <?php if ($error !== ''): ?>
-
-        <div class="error">
-            <?= e($error) ?>
-        </div>
-
+        <div class="error"><?= e($error) ?></div>
     <?php else: ?>
 
         <div class="summary">
@@ -508,15 +493,11 @@ function loadItems(
         <?php if (count($orders) > 0): ?>
 
             <?php foreach ($orders as $order): ?>
-
                 <div class="order-card">
 
                     <div class="order-header">
                         <div>
-                            <h2>
-                                Order #<?= (int)$order['order_id'] ?>
-                            </h2>
-
+                            <h2>Order #<?= (int)$order['order_id'] ?></h2>
                             <p class="order-date">
                                 Order Date:
                                 <?= e($order['order_date'] ?: 'Not available') ?>
@@ -525,10 +506,7 @@ function loadItems(
 
                         <div class="total">
                             <?php if ($order['order_total'] !== null): ?>
-                                Rs. <?= number_format(
-                                    (float)$order['order_total'],
-                                    2
-                                ) ?>
+                                Rs. <?= number_format((float)$order['order_total'], 2) ?>
                             <?php else: ?>
                                 Total unavailable
                             <?php endif; ?>
@@ -571,7 +549,6 @@ function loadItems(
                             <button type="submit" class="update-btn">
                                 Update Status
                             </button>
-
                         </form>
                     </div>
 
@@ -592,7 +569,6 @@ function loadItems(
                     ?>
 
                     <?php if (count($items) > 0): ?>
-
                         <div class="table-wrapper">
                             <table>
                                 <thead>
@@ -613,55 +589,40 @@ function loadItems(
 
                                             <td>
                                                 <?php if ($item['unit_price'] !== null): ?>
-                                                    Rs. <?= number_format(
-                                                        (float)$item['unit_price'],
-                                                        2
-                                                    ) ?>
+                                                    Rs. <?= number_format((float)$item['unit_price'], 2) ?>
                                                 <?php else: ?>
                                                     -
                                                 <?php endif; ?>
                                             </td>
 
-                                            <td>
-                                                <?= (int)$item['quantity'] ?>
-                                            </td>
+                                            <td><?= (int)$item['quantity'] ?></td>
 
                                             <td>
-                                                Rs. <?= number_format(
-                                                    (float)$item['subtotal'],
-                                                    2
-                                                ) ?>
+                                                Rs. <?= number_format((float)$item['subtotal'], 2) ?>
                                             </td>
                                         </tr>
                                     <?php endforeach; ?>
                                 </tbody>
                             </table>
                         </div>
-
                     <?php else: ?>
-
                         <p class="empty">
                             No food items were found for this order.
                         </p>
-
                     <?php endif; ?>
 
                 </div>
-
             <?php endforeach; ?>
 
         <?php else: ?>
-
             <div class="empty">
                 <h2>No Orders Yet</h2>
                 <p>Customer orders will appear here after they place an order.</p>
             </div>
-
         <?php endif; ?>
 
     <?php endif; ?>
 
 </div>
-
 </body>
 </html>

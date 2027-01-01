@@ -9,8 +9,11 @@ if (!isset($_SESSION["admin_id"])) {
 
 require_once "../db.php";
 
+// Display food items in ascending ID order
 $sql = "SELECT food_id, food_name, price, image, description, category_id
-        FROM food_items ORDER BY food_id DESC";
+        FROM food_items
+        ORDER BY food_id ASC";
+
 $result = $conn->query($sql);
 
 if (!$result) {
@@ -23,6 +26,7 @@ if (!$result) {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>Manage Food | Foodie Admin</title>
 
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -158,19 +162,28 @@ td img {
 </head>
 
 <body>
+
 <div class="container">
 
     <div class="header">
+
         <div>
             <h1>Manage Food Items</h1>
-            <div class="subtitle">View and manage your food menu.</div>
+            <div class="subtitle">
+                View and manage your food menu.
+            </div>
         </div>
 
-        <a class="btn" href="add_food.php">+ Add New Food</a>
+        <a class="btn" href="add_food.php">
+            + Add New Food
+        </a>
+
     </div>
 
     <div class="card">
+
         <table>
+
             <thead>
                 <tr>
                     <th>ID</th>
@@ -183,19 +196,29 @@ td img {
             </thead>
 
             <tbody>
+
             <?php if ($result->num_rows > 0): ?>
+
                 <?php while ($food = $result->fetch_assoc()): ?>
+
                     <tr>
-                        <td><?= (int)$food["food_id"] ?></td>
+
+                        <td>
+                            <?= (int)$food["food_id"] ?>
+                        </td>
 
                         <td>
                             <?php if (!empty($food["image"])): ?>
+
                                 <img
                                     src="../<?= htmlspecialchars($food["image"]) ?>"
                                     alt="Food image"
                                     onerror="this.style.display='none'">
+
                             <?php else: ?>
+
                                 —
+
                             <?php endif; ?>
                         </td>
 
@@ -212,36 +235,52 @@ td img {
                         </td>
 
                         <td>
+
                             <div class="actions">
+
                                 <a class="btn edit"
                                    href="edit_food.php?id=<?= (int)$food["food_id"] ?>">
                                    Edit
                                 </a>
 
                                 <a class="btn delete"
-                                   href="delete_food.php?id=<?= (int)$food["food_id"] ?>"
-                                   onclick="return confirm('Are you sure you want to delete this food?')">
+                                   href="delete_food.php?id=<?= (int)$food["food_id"] ?>">
                                    Delete
                                 </a>
+
                             </div>
+
                         </td>
+
                     </tr>
+
                 <?php endwhile; ?>
+
             <?php else: ?>
+
                 <tr>
                     <td colspan="6" class="empty">
                         No food items found. Please add food first.
                     </td>
                 </tr>
+
             <?php endif; ?>
+
             </tbody>
+
         </table>
+
     </div>
 
     <div class="back">
-        <a class="btn" href="dashboard.php">← Back to Dashboard</a>
+
+        <a class="btn" href="dashboard.php">
+            ← Back to Dashboard
+        </a>
+
     </div>
 
 </div>
+
 </body>
 </html>
